@@ -61,6 +61,8 @@ GRAPHQL
 )"
 
 cursor="null"
+total_threads=0
+unresolved_threads=0
 
 while true; do
   payload="$(jq -cn \
@@ -96,6 +98,14 @@ while true; do
     exit 1
   fi
 
+  page_counts="$(printf '%s' "$response" | jq -r '
+    .data.repository.pullRequest.reviewThreads.nodes
+    | { total: length, unresolved: [.[] | select(.isResolved == false)] | length }
+    | "\(.total) \(.unresolved)"
+  ')"
+  total_threads=$(( total_threads + ${page_counts%% *} ))
+  unresolved_threads=$(( unresolved_threads + ${page_counts##* } ))
+
   printf '%s' "$response" | jq -c '
     .data.repository.pullRequest.reviewThreads.nodes[]
     | select(.isResolved == false)
@@ -129,3 +139,5 @@ while true; do
     break
   fi
 done
+
+echo "Fetched $total_threads threads, $unresolved_threads unresolved" >&2
