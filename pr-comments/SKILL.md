@@ -22,20 +22,20 @@ Use PR number 608
 
 ## Behavior
 
-1. Determine repository:
-
-bash resolve_repo.sh
-
-2. Determine PR (if number not provided):
-
-bash detect_pr_number.sh
-
-3. Fetch unresolved review threads:
+1. If PR number is provided as argument, run:
 
 bash pr_comments.sh <PR_NUMBER>
 
-Additional helper scripts:
+2. If no PR number is provided, run:
 
+bash pr_comments.sh
+
+This auto-detects the repository from git remote and finds the open PR for the current branch.
+
+Additional helper scripts (for standalone use):
+
+- bash resolve_repo.sh (detect owner/repo from git remote)
+- bash detect_pr_number.sh (find open PR for current branch)
 - bash fetch_review_threads.sh <PR_NUMBER> (raw unresolved-thread payload)
 - bash fetch_pr_metadata.sh <PR_NUMBER> (PR context)
 
